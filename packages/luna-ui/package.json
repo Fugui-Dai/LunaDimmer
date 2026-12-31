@@ -8,8 +8,8 @@
     "./styles.css": "./src/styles/luna-ui.css"
   },
   "dependencies": {
-    "@luna/i18n": "1.0.0",
-    "@luna/tokens": "1.0.0"
+    "@luna/i18n": "*",
+    "@luna/tokens": "*"
   },
   "peerDependencies": {
     "react": "^19.0.0",

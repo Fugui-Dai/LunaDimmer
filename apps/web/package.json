@@ -9,9 +9,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@luna/i18n": "1.0.0",
-    "@luna/tokens": "1.0.0",
-    "@luna/ui": "1.0.0",
+    "@luna/i18n": "*",
+    "@luna/tokens": "*",
+    "@luna/ui": "*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
