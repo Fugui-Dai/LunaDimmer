@@ -1,0 +1,154 @@
+name: ci
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  static-gates:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Install workspace dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: TypeScript checks
+        run: npm run typecheck
+
+      - name: Build shared UI hosts
+        run: |
+          npm run build:desktop-ui
+          npm run build:web
+
+      - name: Rust compile gate
+        run: cargo check --workspace
+
+      - name: Rust lint gate
+        run: cargo clippy --workspace --all-targets
+
+      - name: Static repository policy gates
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require("fs");
+          const path = require("path");
+          const root = process.cwd();
+          const skipped = new Set(["node_modules", "target", ".git", "dist", "gen"]);
+          const files = [];
+          function walk(dir) {
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              if (skipped.has(entry.name)) continue;
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) walk(full);
+              else files.push(full);
+            }
+          }
+          walk(root);
+
+          for (const file of files.filter((name) => name.endsWith(".json"))) {
+            JSON.parse(fs.readFileSync(file, "utf8"));
+          }
+
+          const zh = JSON.parse(fs.readFileSync(path.join(root, "packages/luna-i18n/src/locales/zh-CN.json"), "utf8"));
+          const en = JSON.parse(fs.readFileSync(path.join(root, "packages/luna-i18n/src/locales/en-US.json"), "utf8"));
+          const zhKeys = new Set(Object.keys(zh));
+          const enKeys = new Set(Object.keys(en));
+          const missingInEn = [...zhKeys].filter((key) => !enKeys.has(key));
+          const missingInZh = [...enKeys].filter((key) => !zhKeys.has(key));
+          if (missingInEn.length || missingInZh.length) {
+            throw new Error(`i18n keys differ: ${missingInEn.join(",")} / ${missingInZh.join(",")}`);
+          }
+          for (const [key, value] of Object.entries(en)) {
+            if (key !== "lang_zh" && /[\u3400-\u9fff]/u.test(value)) {
+              throw new Error(`Unexpected Chinese text in en-US key ${key}`);
+            }
+          }
+
+          for (const file of files.filter((name) => name.endsWith(".css"))) {
+            const css = fs.readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+            let depth = 0;
+            for (const character of css) {
+              if (character === "{") depth += 1;
+              if (character === "}") depth -= 1;
+              if (depth < 0) throw new Error(`CSS closes too many braces: ${file}`);
+            }
+            if (depth !== 0) throw new Error(`CSS brace depth ${depth}: ${file}`);
+          }
+
+          const commandsSource = fs.readFileSync(path.join(root, "crates/luna-app/src/commands.rs"), "utf8");
+          const commands = new Set(
+            [...commandsSource.matchAll(/#\[tauri::command[^\]]*\]\s*pub\s+(?:async\s+)?fn\s+([a-z0-9_]+)/gs)]
+              .map((match) => match[1]),
+          );
+          const desktopSource = files
+            .filter((name) => /^apps[\\/]desktop[\\/]src[\\/].*\.(?:ts|tsx)$/.test(path.relative(root, name)))
+            .map((name) => fs.readFileSync(name, "utf8"))
+            .join("\n");
+          const invoked = new Set(
+            [...desktopSource.matchAll(/(?:invoke(?:<[^>]+>)?|invokeSnapshot(?:<[^>]+>)?)\(\s*["']([^"']+)["']/g)]
+              .map((match) => match[1]),
+          );
+          const unknown = [...invoked].filter((name) => !commands.has(name));
+          if (unknown.length) throw new Error(`Unknown Tauri commands: ${unknown.join(", ")}`);
+          const unused = [...commands].filter((name) => !invoked.has(name));
+          if (unused.length) throw new Error(`Uninvoked Tauri commands: ${unused.join(", ")}`);
+          const mainSource = fs.readFileSync(path.join(root, "crates/luna-app/src/main.rs"), "utf8");
+          const registered = new Set(
+            [...mainSource.matchAll(/commands::([a-z0-9_]+)/g)].map((match) => match[1]),
+          );
+          const missingHandlers = [...commands].filter((name) => !registered.has(name));
+          const strayHandlers = [...registered].filter((name) => !commands.has(name));
+          if (missingHandlers.length || strayHandlers.length) {
+            throw new Error(`IPC handler registration differs: ${missingHandlers.join(",")} / ${strayHandlers.join(",")}`);
+          }
+
+          const versionJson = JSON.parse(fs.readFileSync(path.join(root, "version.json"), "utf8"));
+          const rootPackage = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+          const updaterSource = fs.readFileSync(path.join(root, "crates/luna-app/src/updater.rs"), "utf8");
+          const updaterVersion = updaterSource.match(/pub const CURRENT_VERSION: &str = "([^"]+)";/);
+          if (!updaterVersion || !/^\d+\.\d+\.\d+$/.test(versionJson.version) || rootPackage.version !== versionJson.version || updaterVersion[1] !== versionJson.version) {
+            throw new Error("Version truth sources differ");
+          }
+          for (const manifest of [
+            "packages/luna-ui/package.json",
+            "packages/luna-tokens/package.json",
+            "packages/luna-i18n/package.json",
+            "apps/desktop/package.json",
+            "apps/web/package.json",
+          ]) {
+            const parsed = JSON.parse(fs.readFileSync(path.join(root, manifest), "utf8"));
+            if (parsed.version !== versionJson.version) throw new Error(`Version differs: ${manifest}`);
+          }
+
+          const forbidden = new RegExp(
+            `\\b(?:TO${"DO"}|FIX${"ME"})\\b|todo!\\(|unimplemented!\\(\\)`,
+          );
+          for (const file of files.filter((name) => /\.(?:rs|ts|tsx|js|jsx)$/.test(name))) {
+            const source = fs.readFileSync(file, "utf8");
+            if (forbidden.test(source)) throw new Error(`Forbidden placeholder token: ${file}`);
+          }
+          const tests = files.filter((file) => {
+            const base = path.basename(file);
+            return /^(?:test_.*\.py|.*\.test\..*|.*\.spec\..*)$/i.test(base) || /(?:^|[\\/])tests[\\/].*\.rs$/i.test(file);
+          });
+          if (tests.length) throw new Error(`Forbidden test files: ${tests.map((file) => path.relative(root, file)).join(", ")}`);
+          console.log(`STATIC_GATES_OK json=${files.filter((f) => f.endsWith(".json")).length} commands=${commands.size} invoked=${invoked.size} registered=${registered.size} i18n=${zhKeys.size}`);
+          NODE
+

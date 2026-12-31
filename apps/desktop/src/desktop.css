@@ -1,0 +1,84 @@
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+button,
+input,
+select,
+textarea,
+[data-tauri-drag-region] {
+  -webkit-user-select: auto;
+  user-select: auto;
+}
+
+.luna-desktop-root {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+
+.luna-desktop-root:not(.luna-desktop-settings):not(.luna-desktop-hud) {
+  padding: 16px 14px;
+}
+
+.luna-desktop-settings .luna-window-backdrop {
+  padding: 14px;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.luna-desktop-standalone-dialog .luna-modal-backdrop {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.luna-desktop-standalone-dialog .luna-preset-dialog,
+.luna-desktop-standalone-dialog .luna-upgrade-dialog,
+.luna-desktop-standalone-dialog .luna-feedback-dialog,
+.luna-desktop-standalone-dialog .luna-sponsor-note {
+  box-shadow:
+    0 4px 14px var(--luna-shadow-card),
+    inset 0 1px 0 var(--luna-top-rim);
+}
+
+.luna-desktop-settings .luna-settings-dialog {
+  width: 100%;
+  height: 100%;
+  box-shadow:
+    0 4px 14px var(--luna-shadow-card),
+    inset 0 1px 0 var(--luna-top-rim);
+}
+
+.luna-desktop-root:not(.luna-desktop-settings):not(.luna-desktop-hud) .luna-main-panel {
+  box-shadow:
+    0 4px 14px var(--luna-shadow-card),
+    inset 0 1px 0 var(--luna-top-rim);
+}
+
+.luna-desktop-hud {
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  pointer-events: none;
+}
+
+.luna-desktop-hud .luna-luminary-hud {
+  pointer-events: auto;
+}

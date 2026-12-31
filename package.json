@@ -1,0 +1,29 @@
+{
+  "name": "luna-dimmer",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:desktop": "npm --workspace=@luna/desktop run dev",
+    "dev:web": "npm --workspace=@luna/web run dev",
+    "build:desktop-ui": "npm --workspace=@luna/desktop run build",
+    "build:web": "npm --workspace=@luna/web run build",
+    "typecheck": "npm --workspace=@luna/desktop run typecheck && npm --workspace=@luna/web run typecheck"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.1.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0"
+  }
+}

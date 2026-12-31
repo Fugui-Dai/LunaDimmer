@@ -1,0 +1,125 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows-release:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install workspace dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Verify release tag and manifest
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $manifest = Get-Content -Raw version.json | ConvertFrom-Json
+          $tag = "${{ github.ref_name }}"
+          if ("v$($manifest.version)" -ne $tag) {
+            throw "Tag $tag does not match version.json $($manifest.version)"
+          }
+          $updaterSource = Get-Content -Raw "crates\luna-app\src\updater.rs"
+          if ($updaterSource -notmatch 'pub const CURRENT_VERSION: &str = "([^"]+)";') {
+            throw "CURRENT_VERSION declaration not found"
+          }
+          $currentVersion = $Matches[1]
+          if ($currentVersion -ne $manifest.version) {
+            throw "CURRENT_VERSION $currentVersion does not match version.json $($manifest.version)"
+          }
+
+      - name: Build single portable executable (embedded UI)
+        env:
+          RUSTFLAGS: "-C target-feature=+crt-static"
+        run: npx --no-install tauri build --no-bundle
+
+      - name: Package and verify release artifacts
+        id: package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $version = (Get-Content -Raw version.json | ConvertFrom-Json).version
+          $tag = "${{ github.ref_name }}"
+          $staging = Join-Path $PWD "artifacts\staging"
+          $out = Join-Path $PWD "artifacts\release"
+          New-Item -ItemType Directory -Force $staging, $out | Out-Null
+
+          Copy-Item "target\release\LunaDimmer.exe" $staging
+
+          $app = Get-Item (Join-Path $staging "LunaDimmer.exe")
+          if ($app.Length -gt 12MB) { throw "LunaDimmer.exe exceeds 12MB" }
+
+          $zipName = "LunaDimmer_${tag}_windows-x64.zip"
+          $zipPath = Join-Path $out $zipName
+          Compress-Archive -Path (Join-Path $staging "*") -DestinationPath $zipPath -CompressionLevel Optimal -Force
+          $zip = Get-Item $zipPath
+          if ($zip.Length -gt 12MB) { throw "Release archive exceeds 12MB" }
+
+          $hash = (Get-FileHash -Algorithm SHA256 $zipPath).Hash.ToLowerInvariant()
+          if ($hash -notmatch '^[0-9a-f]{64}$') { throw "Invalid SHA-256 format" }
+          $shaPath = "$zipPath.sha256"
+          [IO.File]::WriteAllText($shaPath, "$hash  $zipName", [Text.Encoding]::ASCII)
+          $roundTrip = (Get-FileHash -Algorithm SHA256 $zipPath).Hash.ToLowerInvariant()
+          if ($roundTrip -ne $hash) { throw "SHA-256 round-trip mismatch" }
+
+          $appHash = (Get-FileHash -Algorithm SHA256 $app.FullName).Hash.ToLowerInvariant()
+          if ($appHash -notmatch '^[0-9a-f]{64}$') { throw "Invalid app SHA-256 format" }
+          $appShaPath = Join-Path $out "LunaDimmer.exe.sha256"
+          [IO.File]::WriteAllText($appShaPath, "$appHash  LunaDimmer.exe", [Text.Encoding]::ASCII)
+          $appRoundTrip = (Get-FileHash -Algorithm SHA256 $app.FullName).Hash.ToLowerInvariant()
+          if ($appRoundTrip -ne $appHash) { throw "App SHA-256 round-trip mismatch" }
+
+          $downloadUrl = "https://github.com/${{ github.repository }}/releases/download/$tag/$zipName"
+          $updateUrl = "https://github.com/${{ github.repository }}/releases/download/$tag/LunaDimmer.exe"
+          $releaseNotes = (Get-Content -Raw version.json | ConvertFrom-Json).release_notes
+          $metadata = [ordered]@{
+            version = $version
+            release_notes = $releaseNotes
+            download_url = $updateUrl
+            sha256 = $appHash
+            published_at = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd")
+            minimum_windows = "10.0.19045"
+          }
+          $metadata | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 (Join-Path $out "version.json")
+          "zip=$zipPath" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Output "ARTIFACT_OK app_bytes=$($app.Length) zip_bytes=$($zip.Length) zip_sha256=$hash app_sha256=$appHash download_url=$downloadUrl"
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = "${{ steps.package.outputs.tag }}"
+          $version = "${{ steps.package.outputs.version }}"
+          $out = Join-Path $PWD "artifacts\release"
+          $staging = Join-Path $PWD "artifacts\staging"
+          $assets = @(
+            (Get-ChildItem $out -Filter "*.zip" | Select-Object -First 1).FullName,
+            (Get-ChildItem $out -Filter "*.zip.sha256" | Select-Object -First 1).FullName,
+            (Join-Path $staging "LunaDimmer.exe"),
+            (Join-Path $out "LunaDimmer.exe.sha256"),
+            (Join-Path $out "version.json")
+          )
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $assets --clobber
+          } else {
+            gh release create $tag $assets --title "Luna Dimmer v$version" --notes "Native Windows release with verified SHA-256 artifacts."
+          }

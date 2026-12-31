@@ -1,0 +1,13 @@
+[package]
+name = "luna-win32"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+luna-domain = { path = "../luna-domain" }
+serde.workspace = true
+tracing.workspace = true
+windows.workspace = true

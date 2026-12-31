@@ -1,0 +1,80 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Luna Dimmer",
+  "version": "1.0.0",
+  "identifier": "com.lunadimmer.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev:desktop",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build:desktop-ui",
+    "frontendDist": "../../apps/desktop/dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Luna Dimmer",
+        "url": "index.html#main",
+        "width": 474,
+        "height": 608,
+        "minWidth": 474,
+        "minHeight": 608,
+        "maxWidth": 474,
+        "maxHeight": 608,
+        "resizable": false,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "alwaysOnTop": false,
+        "skipTaskbar": false,
+        "visible": false,
+        "center": true
+      },
+      {
+        "label": "settings",
+        "title": "Luna Dimmer Settings",
+        "url": "index.html#settings",
+        "width": 705,
+        "height": 590,
+        "minWidth": 705,
+        "minHeight": 590,
+        "maxWidth": 705,
+        "maxHeight": 590,
+        "resizable": false,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "visible": false,
+        "center": true
+      },
+      {
+        "label": "hud",
+        "title": "Luna Dimmer HUD",
+        "url": "index.html#hud",
+        "width": 380,
+        "height": 78,
+        "resizable": false,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "focus": false,
+        "visible": false,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data: asset: http://asset.localhost; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost https://lunadimmer-feedback.daifg1015.workers.dev https://api.github.com https://raw.githubusercontent.com https://github.com https://lunadimmer.pages.dev"
+    }
+  },
+  "bundle": {
+    "active": false,
+    "targets": [],
+    "icon": [
+      "icons/icon.ico",
+      "icons/icon.png"
+    ]
+  }
+}
+

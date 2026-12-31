@@ -1,0 +1,8 @@
+name = "lunadimmer-feedback"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+TO_EMAIL = "1115406747@qq.com"
+# Optional: override after verifying your own domain in Resend
+# FROM_EMAIL = "Luna Dimmer Feedback <feedback@yourdomain.com>"

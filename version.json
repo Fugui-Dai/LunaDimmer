@@ -1,0 +1,18 @@
+{
+  "version": "1.0.0",
+  "release_notes": {
+    "zh-CN": "Luna Dimmer v1.0.0 正式版：Win32 原生双轨调光、五层退出必还原、单文件便携运行、昼夜节律与三主题共享桌面/网页 UI。",
+    "en-US": "Luna Dimmer v1.0.0 release: native Win32 dual-track dimming, five-layer exit restoration, single portable executable, circadian scheduling, and shared desktop/web UI."
+  },
+  "changelog": {
+    "zh-CN": "Luna Dimmer v1.0.0 正式版：Win32 原生双轨调光、五层退出必还原、单文件便携运行、昼夜节律与三主题共享桌面/网页 UI。",
+    "en-US": "Luna Dimmer v1.0.0 release: native Win32 dual-track dimming, five-layer exit restoration, single portable executable, circadian scheduling, and shared desktop/web UI."
+  },
+  "download_url": "https://github.com/Fugui-Dai/LunaDimmer/releases/download/v1.0.0/LunaDimmer.exe",
+  "published_at": "2026-12-31",
+  "release_date": "2026-12-31",
+  "file_size": "11.49 MB",
+  "is_critical": false,
+  "sha256": "b5dfe86a2c2a4edeba42d1b8fca055be56c7084d3ee1ded65c1f7a140919ea13",
+  "minimum_windows": "10.0.19045"
+}

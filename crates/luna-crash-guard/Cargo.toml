@@ -1,0 +1,18 @@
+[package]
+name = "luna-crash-guard"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "luna-crash-guard"
+path = "src/main.rs"
+
+[dependencies]
+chrono.workspace = true
+luna-domain = { path = "../luna-domain" }
+luna-session = { path = "../luna-session" }
+luna-win32 = { path = "../luna-win32" }
+windows.workspace = true

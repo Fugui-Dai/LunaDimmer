@@ -1,0 +1,325 @@
+html,
+body,
+#root {
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow-x: hidden;
+  background: #111318;
+  color: #f5f7fb;
+  font-family: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", -apple-system, sans-serif;
+}
+
+.luna-web-shell {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 12% 12%, rgba(63, 123, 255, 0.18), transparent 34rem),
+    radial-gradient(circle at 86% 4%, rgba(255, 180, 72, 0.12), transparent 28rem),
+    linear-gradient(145deg, #11141b 0%, #171b24 48%, #0d1016 100%);
+}
+
+.luna-web-shell[data-theme="light"] {
+  background:
+    radial-gradient(circle at 12% 12%, rgba(0, 113, 227, 0.1), transparent 34rem),
+    radial-gradient(circle at 86% 4%, rgba(255, 170, 70, 0.16), transparent 28rem),
+    linear-gradient(145deg, #f7f8fb 0%, #edf0f6 52%, #e4e8f0 100%);
+}
+
+.luna-web-shell[data-theme="liquid_glass"] {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(82, 176, 255, 0.22), transparent 32rem),
+    radial-gradient(circle at 82% 82%, rgba(137, 102, 255, 0.17), transparent 36rem),
+    linear-gradient(145deg, #0d1623 0%, #162132 48%, #101725 100%);
+}
+
+.luna-web-header {
+  display: flex;
+  width: min(1260px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 28px 0 14px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.luna-web-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.luna-web-mark {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  background: linear-gradient(145deg, #ffd778, #ff9f2b);
+  box-shadow: 0 14px 38px rgba(255, 153, 33, 0.25);
+  color: #3a2600;
+  font-size: 24px;
+}
+
+.luna-web-brand h1 {
+  margin: 0;
+  color: #f8fafe;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+.luna-web-brand p {
+  margin: 4px 0 0;
+  color: #8f9bad;
+  font-size: 12px;
+}
+
+.luna-web-shell[data-theme="light"] .luna-web-brand h1 {
+  color: #1d2430;
+}
+
+.luna-web-shell[data-theme="light"] .luna-web-brand p {
+  color: #687386;
+}
+
+.luna-web-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.luna-web-language,
+.luna-web-update-button,
+.luna-web-reopen {
+  padding: 9px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #eef3fa;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  backdrop-filter: blur(18px);
+}
+
+.luna-web-shell[data-theme="light"] .luna-web-language,
+.luna-web-shell[data-theme="light"] .luna-web-update-button,
+.luna-web-shell[data-theme="light"] .luna-web-reopen {
+  border-color: rgba(20, 30, 50, 0.12);
+  background: rgba(255, 255, 255, 0.76);
+  color: #1f2937;
+}
+
+.luna-web-stage {
+  display: grid;
+  width: min(1260px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 24px 0 70px;
+  grid-template-columns: 446px minmax(340px, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.luna-web-panel-column {
+  display: flex;
+  justify-content: center;
+}
+
+.luna-web-panel-hidden {
+  display: grid;
+  min-height: 576px;
+  place-items: center;
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+  border-radius: 24px;
+  color: #aab4c4;
+}
+
+.luna-web-telemetry {
+  position: sticky;
+  top: 24px;
+  padding: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 26px;
+  background: rgba(14, 19, 29, 0.7);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.26);
+  backdrop-filter: blur(28px) saturate(1.2);
+}
+
+.luna-web-shell[data-theme="light"] .luna-web-telemetry {
+  border-color: rgba(25, 36, 56, 0.1);
+  background: rgba(255, 255, 255, 0.76);
+  box-shadow: 0 26px 70px rgba(44, 56, 82, 0.12);
+}
+
+.luna-web-telemetry-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.luna-web-kicker {
+  color: #8c9ab0;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.luna-web-telemetry h2 {
+  margin: 5px 0 0;
+  color: #f7f9fd;
+  font-size: 22px;
+}
+
+.luna-web-shell[data-theme="light"] .luna-web-telemetry h2 {
+  color: #1d2635;
+}
+
+.luna-web-curve {
+  display: block;
+  width: 100%;
+  height: 270px;
+  margin: 22px 0 18px;
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.17);
+}
+
+.luna-web-shell[data-theme="light"] .luna-web-curve {
+  background: rgba(44, 56, 78, 0.05);
+}
+
+.luna-web-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.luna-web-metric {
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.luna-web-shell[data-theme="light"] .luna-web-metric {
+  border-color: rgba(30, 42, 64, 0.08);
+  background: rgba(255, 255, 255, 0.66);
+}
+
+.luna-web-metric span {
+  display: block;
+  color: #8290a5;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.luna-web-metric strong {
+  display: block;
+  margin-top: 4px;
+  color: #f3f7ff;
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+
+.luna-web-shell[data-theme="light"] .luna-web-metric strong {
+  color: #172130;
+}
+
+.luna-web-download {
+  display: flex;
+  margin-top: 18px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.luna-web-shell[data-theme="light"] .luna-web-download {
+  border-color: rgba(30, 42, 64, 0.09);
+  background: rgba(255, 255, 255, 0.64);
+}
+
+.luna-web-download-copy strong,
+.luna-web-download-copy span {
+  display: block;
+}
+
+.luna-web-download-copy strong {
+  color: #ebf1fb;
+  font-size: 13px;
+}
+
+.luna-web-download-copy span {
+  margin-top: 3px;
+  color: #8190a7;
+  font-size: 11px;
+}
+
+.luna-web-shell[data-theme="light"] .luna-web-download-copy strong {
+  color: #1f2938;
+}
+
+.luna-web-download .luna-web-update-button {
+  flex: none;
+  border-color: rgba(255, 183, 74, 0.4);
+  background: linear-gradient(135deg, #ffd579, #ffad3d);
+  color: #392300;
+  font-weight: 650;
+}
+
+@media (max-width: 1050px) {
+  .luna-web-stage {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .luna-web-telemetry {
+    position: static;
+    width: min(100%, 720px);
+  }
+}
+
+@media (max-width: 520px) {
+  .luna-web-header,
+  .luna-web-stage {
+    width: calc(100% - 24px);
+  }
+
+  .luna-web-header {
+    align-items: flex-start;
+  }
+
+  .luna-web-brand p {
+    display: none;
+  }
+
+  .luna-web-brand h1 {
+    font-size: 17px;
+  }
+
+  .luna-web-panel-column {
+    transform: scale(0.84);
+    transform-origin: top center;
+  }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .luna-web-shell[data-theme] .luna-web-language,
+  .luna-web-shell[data-theme] .luna-web-update-button,
+  .luna-web-shell[data-theme] .luna-web-reopen {
+    background: var(--luna-bg-solid-elevated);
+  }
+
+  .luna-web-shell[data-theme] .luna-web-telemetry {
+    background: var(--luna-bg-solid-surface);
+  }
+}

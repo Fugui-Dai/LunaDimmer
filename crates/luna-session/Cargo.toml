@@ -1,0 +1,15 @@
+[package]
+name = "luna-session"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+chrono.workspace = true
+luna-domain = { path = "../luna-domain" }
+luna-win32 = { path = "../luna-win32" }
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
