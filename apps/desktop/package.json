@@ -1,6 +1,6 @@
 {
   "name": "@luna/desktop",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -24,4 +24,3 @@
     "vite": "^6.1.0"
   }
 }
-

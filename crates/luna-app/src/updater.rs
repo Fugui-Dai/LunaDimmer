@@ -14,9 +14,11 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use tracing::warn;
 
-pub const CURRENT_VERSION: &str = "1.0.0";
+pub const CURRENT_VERSION: &str = "1.0.2";
 const RELEASE_NOTES_FALLBACK: &str = "";
-const UPDATE_SOURCES: [&str; 5] = [
+const UPDATE_SOURCES: [&str; 7] = [
+    "https://github.com/Fugui-Dai/LunaDimmer/releases/latest/download/version.json",
+    "https://gh-proxy.com/https://github.com/Fugui-Dai/LunaDimmer/releases/latest/download/version.json",
     "https://lunadimmer.pages.dev/version.json",
     "https://raw.githubusercontent.com/Fugui-Dai/LunaDimmer/main/version.json",
     "https://github.com/Fugui-Dai/LunaDimmer/releases/latest",
@@ -82,6 +84,7 @@ struct ReleaseMetadata {
     is_critical: Option<bool>,
     download_url: String,
     sha256: Option<String>,
+    source_priority: u8,
 }
 
 pub struct Updater {
@@ -161,7 +164,7 @@ impl Updater {
             let metadata = releases
                 .iter()
                 .filter(|metadata| metadata.version == version)
-                .max_by_key(|metadata| metadata.sha256.is_some())
+                .max_by_key(|metadata| (metadata.sha256.is_some(), metadata.source_priority))
                 .ok_or_else(|| "新版本候选在筛选阶段丢失".to_string());
             let metadata = match metadata {
                 Ok(value) => value,
@@ -192,7 +195,7 @@ impl Updater {
         }
 
         if releases.is_empty() {
-            return self.fail("五个更新源均不可用或返回了无效清单".into());
+            return self.fail("全部更新源均不可用或返回了无效清单".into());
         }
         *self
             .metadata_sha256
@@ -619,12 +622,21 @@ fn fetch_metadata(
                 "https://github.com/Fugui-Dai/LunaDimmer/releases/download/{tag}/LunaDimmer.exe"
             ),
             sha256: None,
+            source_priority: 0,
         });
     }
     let payload: serde_json::Value = response
         .json()
         .map_err(|error| format!("JSON 无效: {error}"))?;
-    parse_release_metadata(&payload, preferred_locale)
+    let mut metadata = parse_release_metadata(&payload, preferred_locale)?;
+    metadata.source_priority = if url.contains("/releases/latest/download/version.json") {
+        2
+    } else if url.contains("api.github.com/") {
+        1
+    } else {
+        0
+    };
+    Ok(metadata)
 }
 
 fn version_from_release_url(value: &str) -> Option<Version> {
@@ -715,6 +727,7 @@ fn parse_release_metadata(
         is_critical,
         download_url,
         sha256,
+        source_priority: 0,
     })
 }
 

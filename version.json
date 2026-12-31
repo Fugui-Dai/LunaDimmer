@@ -1,18 +1,17 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.2",
   "release_notes": {
-    "zh-CN": "Luna Dimmer v1.0.0 正式版：Win32 原生双轨调光、五层退出必还原、单文件便携运行、昼夜节律与三主题共享桌面/网页 UI。",
-    "en-US": "Luna Dimmer v1.0.0 release: native Win32 dual-track dimming, five-layer exit restoration, single portable executable, circadian scheduling, and shared desktop/web UI."
+    "zh-CN": "Luna Dimmer v1.0.2：点击检查更新立即弹窗并实时显示状态、7 源并发更新优先采用 GitHub Release 真实 SHA-256、构建脚本秒开与随机洗牌轮播动画。",
+    "en-US": "Luna Dimmer v1.0.2: instant update dialog on first click, 7-source updater prioritizing verified GitHub Release SHA-256 manifests, and faster animated release builder."
   },
   "changelog": {
-    "zh-CN": "Luna Dimmer v1.0.0 正式版：Win32 原生双轨调光、五层退出必还原、单文件便携运行、昼夜节律与三主题共享桌面/网页 UI。",
-    "en-US": "Luna Dimmer v1.0.0 release: native Win32 dual-track dimming, five-layer exit restoration, single portable executable, circadian scheduling, and shared desktop/web UI."
+    "zh-CN": "Luna Dimmer v1.0.2：点击检查更新立即弹窗并实时显示状态、7 源并发更新优先采用 GitHub Release 真实 SHA-256、构建脚本秒开与随机洗牌轮播动画。",
+    "en-US": "Luna Dimmer v1.0.2: instant update dialog on first click, 7-source updater prioritizing verified GitHub Release SHA-256 manifests, and faster animated release builder."
   },
-  "download_url": "https://github.com/Fugui-Dai/LunaDimmer/releases/download/v1.0.0/LunaDimmer.exe",
+  "download_url": "https://github.com/Fugui-Dai/LunaDimmer/releases/download/v1.0.2/LunaDimmer.exe",
   "published_at": "2026-12-31",
   "release_date": "2026-12-31",
   "file_size": "11.49 MB",
   "is_critical": false,
-  "sha256": "b8b547f4ee5a9de07c1a6da200dd3a07cca54cefdd740e1c788470780a16e4b9",
   "minimum_windows": "10.0.19045"
 }

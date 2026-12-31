@@ -456,7 +456,7 @@
       const assets = ghData.assets || [];
       const exeAsset = assets.find(a => a.name && a.name.toLowerCase().endsWith('.exe')) || assets[0];
       if (exeAsset && exeAsset.browser_download_url) {
-        applyIfNewer(ghData.tag_name || 'v1.0.0', exeAsset.browser_download_url, exeAsset.name);
+        applyIfNewer(ghData.tag_name || 'v1.0.2', exeAsset.browser_download_url, exeAsset.name);
       }
     }
 
@@ -468,11 +468,11 @@
       probeGitHubApi('https://gh-proxy.com/https://api.github.com/repos/Fugui-Dai/LunaDimmer/releases/latest'),
     ]);
 
-    // 终极保底：若全部网络源不可达，提供稳定的 v1.0.0 直链
+    // 终极保底：若全部网络源不可达，提供稳定的 v1.0.2 直链
     if (bestVersion === '0.0.0') {
       applyIfNewer(
-        '1.0.0',
-        'https://github.com/Fugui-Dai/LunaDimmer/releases/download/v1.0.0/LunaDimmer.exe',
+        '1.0.2',
+        'https://github.com/Fugui-Dai/LunaDimmer/releases/download/v1.0.2/LunaDimmer.exe',
         'LunaDimmer.exe'
       );
     }

@@ -70,8 +70,10 @@ export function GeneralPage({
   };
 
   const checkUpdate = () => {
-    if (snapshot.update.status === "available" && onOpenUpdate) {
+    if (onOpenUpdate) {
       onOpenUpdate();
+    }
+    if (snapshot.update.status === "available" || snapshot.update.status === "checking") {
       return;
     }
     setError("");
@@ -80,7 +82,11 @@ export function GeneralPage({
       .checkForUpdate()
       .then((result) => {
         const nextStatus: I18nKey =
-          result.status === "available" ? "update_available" : "update_latest";
+          result.status === "available"
+            ? "update_available"
+            : result.status === "error"
+              ? "update_failed"
+              : "update_latest";
         setStatus(nextStatus);
         if (result.status !== "available") {
           if (statusTimerRef.current !== null) {

@@ -7,7 +7,7 @@
 
 ## 快速定位
 
-- **产品**：Luna Dimmer `v1.0.0`（Windows 10 22H2+ / Windows 11，免安装单文件便携版，根目录 `LunaDimmer.exe`）
+- **产品**：Luna Dimmer `v1.0.2`（Windows 10 22H2+ / Windows 11，免安装单文件便携版，根目录 `LunaDimmer.exe`）
 - **技术栈**：Rust (2021, `windows 0.58`) + Tauri 2 + React 19 + TypeScript + Vite 6 + Win32 原生 API
 - **数据目录**：`%APPDATA%\LunaDimmer\`（配置、会话快照、Gamma 备份、`clean_exit.flag` 与日志）
 - **命名规范**：统一使用 `LunaDimmer` / `Luna Dimmer` / `luna-dimmer`，不要重新引入 `LunaDimmerV2`

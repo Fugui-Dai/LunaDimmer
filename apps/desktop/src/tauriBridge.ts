@@ -80,7 +80,7 @@ const INITIAL_SNAPSHOT: DisplaySnapshot = {
   hotkeys: EMPTY_HOTKEYS,
   update: {
     status: "idle",
-    currentVersion: "1.0.0",
+    currentVersion: "1.0.2",
   },
 };
 

@@ -11,7 +11,7 @@
 // =========================================================================
     // APPLE-GRADE LIVE PREFERENCES MODAL LOGIC & GAMMA CANVAS
     // =========================================================================
-    const WEB_VERSION = '1.0.0';
+    const WEB_VERSION = '1.0.2';
     const DEFAULT_MAC_HOTKEYS = {
       brightness_up: 'Ctrl+Alt+Up',
       brightness_down: 'Ctrl+Alt+Down',

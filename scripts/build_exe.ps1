@@ -1,17 +1,27 @@
-param(
+﻿param(
     [switch]$NoPause
 )
 
 $ErrorActionPreference = "Stop"
 
+try {
+    [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+    $OutputEncoding = [System.Text.Encoding]::UTF8
+} catch { }
+
 $Root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 Set-Location $Root
 
-# Enable ANSI Virtual Terminal processing on Windows 10/11 consoles
+# Fast ANSI detection: avoid slow Add-Type (csc.exe) compilation on modern terminals
 $script:UseAnsi = $false
 try {
     if (-not [Console]::IsOutputRedirected) {
-        $vtType = @"
+        if ($env:WT_SESSION -or $env:TERM_PROGRAM -or $env:ConEmuANSI -eq "ON" -or $PSVersionTable.PSVersion.Major -ge 7) {
+            $script:UseAnsi = $true
+        } else {
+            # Legacy Win10 conhost: show instant status before compiling tiny VT helper
+            [Console]::Write("  (enabling console colors...)`r")
+            $vtType = @"
 using System;
 using System.Runtime.InteropServices;
 public static class LunaVtConsole {
@@ -23,11 +33,12 @@ public static class LunaVtConsole {
     public static extern bool SetConsoleMode(IntPtr hConsoleHandle, uint dwMode);
 }
 "@
-        Add-Type -TypeDefinition $vtType -ErrorAction Stop
-        $handle = [LunaVtConsole]::GetStdHandle(-11)
-        [uint32]$mode = 0
-        if ([LunaVtConsole]::GetConsoleMode($handle, [ref]$mode)) {
-            $script:UseAnsi = [LunaVtConsole]::SetConsoleMode($handle, ($mode -bor 0x0004))
+            Add-Type -TypeDefinition $vtType -ErrorAction Stop
+            $handle = [LunaVtConsole]::GetStdHandle(-11)
+            [uint32]$mode = 0
+            if ([LunaVtConsole]::GetConsoleMode($handle, [ref]$mode)) {
+                $script:UseAnsi = [LunaVtConsole]::SetConsoleMode($handle, ($mode -bor 0x0004))
+            }
         }
     }
 } catch {
@@ -43,13 +54,110 @@ function C-Blue  { if ($script:UseAnsi) { return "$ESC[94m" } return "" }
 function C-Green { if ($script:UseAnsi) { return "$ESC[92m" } return "" }
 function C-Amber { if ($script:UseAnsi) { return "$ESC[93m" } return "" }
 function C-Red   { if ($script:UseAnsi) { return "$ESC[91m" } return "" }
+function C-Soft  { if ($script:UseAnsi) { return "$ESC[2;38;5;109m" } return "" }
+function C-SoftDot { if ($script:UseAnsi) { return "$ESC[2;38;5;146m" } return "" }
 
 $script:LastLineLen = 0
+$script:LastSubLen = 0
+$script:HasTwoLines = $false
 $script:Stopwatch = [System.Diagnostics.Stopwatch]::StartNew()
 $script:Frames = @("|", "/", "-", "\")
 $script:FrameIdx = 0
+$script:FlavorIdx = 0
+$script:LastFlavorTick = -999
+$script:GeneralDeck = @()
+$script:LtoDeck = @()
+$script:LastQuoteShown = ""
+$script:GeneralQuotes = @(
+    "难的交给我，你先靠在椅背上放松一下肩膀...",
+    "喝口温水吧，屏幕很快就会变得更温柔了~",
+    "别盯着进度条啦，往窗外看 20 秒，眼睛会感谢你。",
+    "Rust 正在举铁（优化编译），风扇响一点是它在努力。",
+    "编译时摸一下鱼不算偷懒，这叫合规等待。",
+    "程序员三大错觉之一：这包很快编完...不过这次真快了！",
+    "正在给每一颗像素悄悄戴上防蓝光小墨镜...",
+    "好消息：目前零报错。坏消息：你该眨眨眼啦！",
+    "正在哄前端和底层好好相处，它们今天配合得不错。",
+    "电脑风扇：我真没摸鱼，是 LLVM 太能吃了。",
+    "能跑起来的代码就是好代码，何况这份还能护眼。",
+    "警告：本脚本不包含任何收费弹窗，请放心发呆。",
+    "改一行就好——著名开发者的遗言（这次真没骗你）。",
+    "正在把 bug 关进小黑屋，顺便给界面抛了个光。",
+    "Ctrl+C 救不了发际线，但 Luna Dimmer 能救眼睛。",
+    "听见风扇起飞了吗？那是性能正在往 exe 里灌呢。",
+    "零安装、零捆绑、纯本地，连广告位都懒得留。",
+    "在别人的电脑上看缘分，在这儿：稳如老狗。",
+    "编译期间建议：伸个懒腰，别当低头族~",
+    "每一行代码都在安静干活，你负责帅气地等它完事。"
+)
+$script:LtoQuotes = @(
+    "快到终点啦！正在做最终 LTO 瘦身，让 exe 又小又快。",
+    "最后这一步最费力，交给我扛，你伸个懒腰等好消息~",
+    "正在把崩溃守护焊进主程序里，异常退出也要还原屏幕。",
+    "别急，我没卡住，只是在把体积稳稳压在 12MB 以下！",
+    "终点就在前面，泡好的茶差不多刚好凉到能喝啦~",
+    "LTO 优化中：正在把多余的脂肪字节一个个请出门。",
+    "传说中盯着 88% 看三秒它就会动...再试一次？",
+    "冲刺阶段！马上给你交一份单文件便携的漂亮答卷。"
+)
+$script:CurrentQuote = $script:GeneralQuotes[0]
 $script:IsInteractive = $false
 try { $script:IsInteractive = -not [Console]::IsOutputRedirected } catch { $script:IsInteractive = $false }
+
+function New-ShuffledDeck {
+    param([string[]]$Pool, [string]$AvoidFirst)
+    $copy = @($Pool)
+    # Fisher-Yates shuffle
+    for ($i = $copy.Count - 1; $i -gt 0; $i--) {
+        $j = Get-Random -Minimum 0 -Maximum ($i + 1)
+        $tmp = $copy[$i]
+        $copy[$i] = $copy[$j]
+        $copy[$j] = $tmp
+    }
+    if ($copy.Count -gt 1 -and $copy[0] -eq $AvoidFirst) {
+        $swap = $copy[0]
+        $copy[0] = $copy[$copy.Count - 1]
+        $copy[$copy.Count - 1] = $swap
+    }
+    return ,$copy
+}
+
+function Pick-NextQuote {
+    param([bool]$InLto)
+    if ($InLto) {
+        if ($script:LtoDeck.Count -eq 0) {
+            $script:LtoDeck = New-ShuffledDeck -Pool $script:LtoQuotes -AvoidFirst $script:LastQuoteShown
+        }
+        $next = $script:LtoDeck[0]
+        if ($script:LtoDeck.Count -gt 1) {
+            $script:LtoDeck = @($script:LtoDeck[1..($script:LtoDeck.Count - 1)])
+        } else {
+            $script:LtoDeck = @()
+        }
+    } else {
+        if ($script:GeneralDeck.Count -eq 0) {
+            $script:GeneralDeck = New-ShuffledDeck -Pool $script:GeneralQuotes -AvoidFirst $script:LastQuoteShown
+        }
+        $next = $script:GeneralDeck[0]
+        if ($script:GeneralDeck.Count -gt 1) {
+            $script:GeneralDeck = @($script:GeneralDeck[1..($script:GeneralDeck.Count - 1)])
+        } else {
+            $script:GeneralDeck = @()
+        }
+    }
+    $script:LastQuoteShown = $next
+    return $next
+}
+
+function Get-DisplayWidth {
+    param([string]$Text)
+    $w = 0
+    foreach ($ch in $Text.ToCharArray()) {
+        $code = [int]$ch
+        if ($code -ge 0x2E80) { $w += 2 } else { $w += 1 }
+    }
+    return $w
+}
 
 function Format-Elapsed {
     $t = $script:Stopwatch.Elapsed
@@ -70,14 +178,22 @@ function Format-Bar {
 }
 
 function Clear-LiveLine {
-    if ($script:IsInteractive -and $script:LastLineLen -gt 0) {
+    if (-not $script:IsInteractive) { return }
+    if ($script:HasTwoLines) {
+        $blank1 = " " * [Math]::Max($script:LastLineLen, 8)
+        $blank2 = " " * [Math]::Max($script:LastSubLen, 8)
+        [Console]::Write("`r" + $blank2 + "$ESC[1A`r" + $blank1 + "`r")
+        $script:HasTwoLines = $false
+        $script:LastLineLen = 0
+        $script:LastSubLen = 0
+    } elseif ($script:LastLineLen -gt 0) {
         [Console]::Write("`r" + (" " * $script:LastLineLen) + "`r")
         $script:LastLineLen = 0
     }
 }
 
 function Write-LiveStatus {
-    param([int]$Percent, [string]$Step, [string]$Detail)
+    param([int]$Percent, [string]$Step, [string]$Detail, [switch]$ShowFlavor, [bool]$InLto = $false)
     if (-not $script:IsInteractive) { return }
     $frame = $script:Frames[$script:FrameIdx % $script:Frames.Count]
     $script:FrameIdx++
@@ -93,11 +209,34 @@ function Write-LiveStatus {
         $Detail = $Detail.Substring(0, $maxDetail - 3) + "..."
     }
     $bar = Format-Bar -Percent $Percent -Width 20
-    $plain = ("  {0} [{1}] {2,3}%  {3}  {4}  {5}" -f $frame, $elapsed, $Percent, $Step, $Detail, "").TrimEnd()
+    $plain = ("  {0} [{1}] {2,3}%  {3}  {4}" -f $frame, $elapsed, $Percent, ("[=" * 1), $Detail)
     $line = ("  {0}{1}{2} {3}[{4}]{2} {5}{6,3}%{2} {7} {8}{9}{2}" -f (C-Cyan), $frame, (C-Reset), (C-Dim), $elapsed, (C-Bold), $Percent, $bar, (C-Dim), $Detail)
-    $pad = if ($script:LastLineLen -gt $plain.Length) { " " * ($script:LastLineLen - $plain.Length) } else { "" }
-    [Console]::Write("`r" + $line + $pad)
-    $script:LastLineLen = [Math]::Max($plain.Length, $Detail.Length + 54)
+    $lineW = [Math]::Max(56, $Detail.Length + 46)
+    $pad = if ($script:LastLineLen -gt $lineW) { " " * ($script:LastLineLen - $lineW) } else { "" }
+
+    if ($ShowFlavor -and $script:UseAnsi) {
+        $secNow = [int][Math]::Floor($script:Stopwatch.Elapsed.TotalSeconds)
+        if ($secNow - $script:LastFlavorTick -ge 4) {
+            $script:LastFlavorTick = $secNow
+            $script:CurrentQuote = Pick-NextQuote -InLto $InLto
+        }
+        $subPlain = "      . " + $script:CurrentQuote
+        $subW = Get-DisplayWidth -Text $subPlain
+        $subPad = if ($script:LastSubLen -gt $subW) { " " * ($script:LastSubLen - $subW) } else { "" }
+        $subLine = "      " + (C-SoftDot) + ". " + (C-Reset) + (C-Soft) + $script:CurrentQuote + (C-Reset) + $subPad
+
+        if ($script:HasTwoLines) {
+            [Console]::Write("$ESC[1A`r" + $line + $pad + "`n`r" + $subLine)
+        } else {
+            [Console]::Write("`r" + $line + $pad + "`n`r" + $subLine)
+            $script:HasTwoLines = $true
+        }
+        $script:LastLineLen = $lineW
+        $script:LastSubLen = $subW
+    } else {
+        [Console]::Write("`r" + $line + $pad)
+        $script:LastLineLen = $lineW
+    }
 }
 
 function Write-StepDone {
@@ -119,15 +258,20 @@ function Write-Rule {
 }
 
 function Pause-IfNeeded {
+    # Clear stale keys typed during the build so the summary stays visible
+    try {
+        if (-not [Console]::IsInputRedirected) {
+            while ([Console]::KeyAvailable) {
+                $null = [Console]::ReadKey($true)
+            }
+        }
+    } catch { }
     if (-not $NoPause) {
         Write-Host ""
-        Write-Host -NoNewline ((C-Dim) + "  Press any key to exit..." + (C-Reset))
+        Write-Host -NoNewline ((C-Dim) + "  Press Enter to exit..." + (C-Reset))
         try {
-            $null = [Console]::ReadKey($true)
-        } catch {
-            Read-Host | Out-Null
-        }
-        Write-Host ""
+            $null = Read-Host
+        } catch { }
     }
 }
 
@@ -171,6 +315,8 @@ Write-Host ("  " + (C-Cyan) + (C-Bold) + "LUNA DIMMER" + (C-Reset) + (C-Dim) + "
 Write-Host ("  " + (C-Dim) + "Windows 10/11 Single-File Portable Executable (+crt-static)" + (C-Reset))
 Write-Rule
 Write-Host ""
+
+try {
 
 # Step 1/4: Preflight & workspace integrity
 Write-LiveStatus -Percent 2 -Step "1/4" -Detail "Checking toolchain & workspace..."
@@ -331,7 +477,7 @@ while (-not $proc.HasExited) {
     if ($sawLto -and ($pulseTick % 25 -eq 0) -and $pct -lt 89) {
         $pct++
     }
-    Write-LiveStatus -Percent $pct -Step "2/4" -Detail $detail
+    Write-LiveStatus -Percent $pct -Step "2/4" -Detail $detail -ShowFlavor -InLto $sawLto
     Start-Sleep -Milliseconds 120
 }
 
@@ -396,5 +542,8 @@ Write-Host ("  " + (C-Dim) + "Version : " + (C-Reset) + "v" + $version)
 Write-Host ("  " + (C-Dim) + "Size    : " + (C-Reset) + ("{0} MB ({1:N0} bytes)  " -f $sizeMB, $sizeBytes) + $sizeColor + "[" + $sizeStatus + "]" + (C-Reset))
 Write-Host ("  " + (C-Dim) + "SHA-256 : " + (C-Reset) + (C-Cyan) + $sha256 + (C-Reset) + $hashNote)
 Write-Rule
+} catch {
+    Fail-Build "ERR" "Unexpected" ($_.Exception.Message) @()
+}
 Pause-IfNeeded
 exit 0

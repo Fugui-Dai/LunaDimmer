@@ -19,7 +19,7 @@
 ## 2. 项目快照
 
 - **产品名称**：Luna Dimmer（`LunaDimmer.exe`，统一使用 `LunaDimmer` / `Luna Dimmer` / `luna-dimmer`，**禁止重新引入 `LunaDimmerV2` 命名**）
-- **当前版本**：`1.0.0`
+- **当前版本**：`1.0.2`
 - **目标平台**：Windows 10 22H2+（Build 19045+）与 Windows 11，免安装**单文件便携运行**
 - **技术栈**：Rust (2021, `windows 0.58`) + Tauri 2 + React 19 + TypeScript + Vite 6 + Win32 原生 API
 - **运行数据目录**：`%APPDATA%\LunaDimmer\`（`config.json`、`active_session.json`、`crash_gamma_backup.json`、`clean_exit.flag`、`crash_guard.log`、`logs/luna_runtime.log`、`update_error.log`）
@@ -43,7 +43,7 @@
 | `apps/desktop` | Tauri 桌面壳，实现 `TauriDisplayBridge`。 |
 | `apps/web` | 交互式官网模拟器，实现 `WebSimulatorBridge` 与实时 Gamma Canvas 遥测，不访问本机硬件。 |
 | `index.html`, `web/`, `assets/` | 官网静态落地页（保持既有相对路径与资源位置不变）。 |
-| `scripts/build_exe.ps1` | `build_exe.bat` 调用的带实时进度条、动画与预检的发布构建脚本（纯 ASCII）。 |
+| `scripts/build_exe.ps1` | `build_exe.bat` 调用的带实时进度条、动画与预检的发布构建脚本（UTF-8 BOM）。 |
 | `scripts/feedback_worker/` | Cloudflare Worker + Resend 反馈转发服务（`/api/challenge`、`/api/feedback`）。 |
 
 ---

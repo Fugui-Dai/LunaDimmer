@@ -162,7 +162,7 @@ const I18N_DATA = {
     macLblAutoUpdateSub: '启动时在后台静默检测是否有更稳定或高性能版本',
     macLblFullscreenGuard: '全屏游戏与演示时禁止快捷键弹窗抢焦点',
     macLblFullscreenGuardSub: '处于全屏独占应用时快捷键仅在后台平滑调光，不打断游戏与视频',
-    macLblCloudVer: '当前版本: V1.0.0',
+    macLblCloudVer: '当前版本: V1.0.2',
     macLblOfficialSite: '官方网站',
     macBtnVisitSite: '🌐 访问官网',
     macLblContactQQ: '联系作者',
@@ -226,7 +226,7 @@ const I18N_DATA = {
     webPresetBtnSave: '💾 保存并应用',
 
     // Feedback Modal
-    webFbModalTitle: '💬 问题与体验反馈 (V1.0.0)',
+    webFbModalTitle: '💬 问题与体验反馈 (V1.0.2)',
     webFbLblCategory: '反馈分类：',
     webFbOptions: [
       '🐛 遇到异常缺陷 (Bug Report)',
@@ -406,7 +406,7 @@ const I18N_DATA = {
     macLblAutoUpdateSub: 'Silently checks for updates in the background',
     macLblFullscreenGuard: 'Suppress focus stealing during full-screen games/apps',
     macLblFullscreenGuardSub: 'Hotkeys adjust brightness smoothly without interrupting games or video',
-    macLblCloudVer: 'Current Version: V1.0.0',
+    macLblCloudVer: 'Current Version: V1.0.2',
     macLblOfficialSite: 'Official Website',
     macBtnVisitSite: '🌐 Visit Website',
     macLblContactQQ: 'Contact Developer',
@@ -470,7 +470,7 @@ const I18N_DATA = {
     webPresetBtnSave: '💾 Save & Apply',
 
     // Feedback Modal
-    webFbModalTitle: '💬 Feedback & Bug Report (V1.0.0)',
+    webFbModalTitle: '💬 Feedback & Bug Report (V1.0.2)',
     webFbLblCategory: 'Category:',
     webFbOptions: [
       '🐛 Bug Report',

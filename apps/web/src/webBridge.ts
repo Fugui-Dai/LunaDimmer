@@ -22,7 +22,7 @@ const RELEASE_PAGE =
   "https://github.com/Fugui-Dai/LunaDimmer/releases/latest";
 const FEEDBACK_ENDPOINT =
   "https://lunadimmer-feedback.daifg1015.workers.dev/api/feedback";
-const CURRENT_VERSION = "1.0.0";
+const CURRENT_VERSION = "1.0.2";
 
 const PRESET_ICON: Record<PresetKey, string> = {
   work: "☀️",
